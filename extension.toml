@@ -1,10 +1,10 @@
 id = "ember-lsp"
-name = "Ember.js LSP Support"
+name = "Ember.js LSP"
 version = "0.1.0"
 schema_version = 1
 authors = ["Sathish <sathishpvns@gmail.com>"]
 description = "Language Server support for Ember.js and Glimmer templates using Glint."
-repository = "https://github.com/yourusername/zed-ember"
+repository = "https://github.com/sathish-pv/zed-ember-lsp"
 
 [language_servers.glint]
 name = "Glint Language Server"
