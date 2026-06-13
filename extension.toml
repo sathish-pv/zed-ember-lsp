@@ -8,10 +8,12 @@ repository = "https://github.com/sathish-pv/zed-ember-lsp"
 
 [language_servers.glint]
 name = "Glint Language Server"
-languages = ["Handlebars", "Glimmer (TypeScript)", "Glimmer (JavaScript)"]
+languages = ["Handlebars"]
 
-[language_servers.glint.language_ids]
-"Handlebars" = "html.handlebars"
+[language_servers.vtsls]
+languages = ["Glimmer (TypeScript)", "Glimmer (JavaScript)"]
+
+[language_servers.vtsls.language_ids]
 "Glimmer (TypeScript)" = "typescript.glimmer"
 "Glimmer (JavaScript)" = "javascript.glimmer"
 
