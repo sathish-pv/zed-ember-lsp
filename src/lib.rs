@@ -1,7 +1,7 @@
 mod utils;
 
 use utils::{GlintProjectType, detect_project_type, find_binary};
-use zed_extension_api::{self as zed, Result};
+use zed_extension_api::{self as zed, LanguageServerId, Result, serde_json};
 
 struct EmberExtension;
 
@@ -10,9 +10,59 @@ impl zed::Extension for EmberExtension {
         Self
     }
 
-    fn language_server_command(
+    fn language_server_additional_initialization_options(
         &mut self,
         _language_server_id: &zed::LanguageServerId,
+        target_language_server_id: &zed::LanguageServerId,
+        worktree: &zed::Worktree,
+    ) -> Result<Option<serde_json::Value>> {
+        if target_language_server_id.as_ref() != "typescript-language-server" {
+            return Ok(None);
+        }
+        match detect_project_type(worktree) {
+            Some(GlintProjectType::V2) => Ok(Some(serde_json::json!({
+            "plugins": [{
+                "name": "@glint/tsserver-plugin",
+                "location": worktree.root_path(),
+                "languages": ["typescript.glimmer", "javascript.glimmer"],
+                "enableForWorkspaceTypeScriptVersions": true
+            }]
+            }))),
+            _ => Ok(None),
+        }
+    }
+
+    fn language_server_additional_workspace_configuration(
+        &mut self,
+        _language_server_id: &zed::LanguageServerId,
+        target_language_server_id: &zed::LanguageServerId,
+        worktree: &zed::Worktree,
+    ) -> Result<Option<serde_json::Value>> {
+        if target_language_server_id.as_ref() != "vtsls" {
+            return Ok(None);
+        }
+        match detect_project_type(worktree) {
+            Some(GlintProjectType::V2) => Ok(Some(serde_json::json!({
+                "vtsls": {
+                    "tsserver": {
+                        "globalPlugins": [
+                        {
+                            "name": "@glint/tsserver-plugin",
+                            "location":  worktree.root_path(),
+                            "languages": [ "typescript.glimmer", "javascript.glimmer"],
+                            "enableForWorkspaceTypeScriptVersions": true,
+                            "configNamespace": "typescript"
+                        }]
+                    }
+                },
+            }))),
+            _ => Ok(None),
+        }
+    }
+
+    fn language_server_command(
+        &mut self,
+        _language_server_id: &LanguageServerId,
         worktree: &zed::Worktree,
     ) -> Result<zed::Command> {
         match detect_project_type(worktree) {
@@ -40,7 +90,6 @@ impl zed::Extension for EmberExtension {
             }
         }
     }
-
     fn language_server_initialization_options(
         &mut self,
         _language_server_id: &zed::LanguageServerId,

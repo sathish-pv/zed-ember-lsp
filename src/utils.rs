@@ -1,5 +1,6 @@
 use zed_extension_api as zed;
 
+#[derive(Debug)]
 pub enum GlintProjectType {
     V1,
     V2,
@@ -24,7 +25,8 @@ pub fn detect_project_type(worktree: &zed::Worktree) -> Option<GlintProjectType>
 
 /// Find binary: check global with which and local node_modules/.bin
 pub fn find_binary(worktree: &zed::Worktree, name: &str) -> Option<String> {
-    worktree
-        .which(name)
-        .or(Some(format!("{}/node_modules/.bin", worktree.root_path())))
+    worktree.which(name).or(Some(format!(
+        "{}/node_modules/.bin/{name}",
+        worktree.root_path()
+    )))
 }
